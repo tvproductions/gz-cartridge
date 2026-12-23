@@ -28,11 +28,13 @@ value is that every layer agrees on it:
 1. Strict by default: unknown fields are rejected.
 2. Errors that teach: each names the path, what was expected, what was found
    and how to fix it.
-3. One schema, many bindings: JSON Schema 2020-12 is the source of truth;
-   language bindings (for example Pydantic models) are generated from it.
+3. One schema, many bindings: Pydantic models are the source, and the JSON
+   Schema 2020-12 files are generated from them. Readers without Pydantic use
+   the committed JSON Schema.
 4. Fast and tiny: the reference validator has near-zero runtime dependencies
    and runs as one command.
-5. Docs come from the schema, so they cannot drift.
+5. Docs come from the models, through the generated schema, so they cannot
+   drift.
 6. Versioned and attestable: every document states its spec version, and an
    attested cartridge version is identified by a content digest.
 

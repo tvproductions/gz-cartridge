@@ -164,11 +164,15 @@ Rules beyond the schema (checked by the validator's domain):
   `priors`. It never happens inside a run, and a form with `write` or
   `external` tools may not choose `rerun` for `stopped` or `failed`, so an
   uncertain effect is never repeated.
-- A retry is not a rerun. **[SETTLED, 2026-12-05]** The executor may retry
+- A retry is not a rerun. **[SETTLED, 2026-12-02 and 2026-12-05]** The executor may retry
   inside one run, within the cartridge's limits and its declared
   `failure_handling`. A retry may tighten the cartridge but never loosen it.
+  All attempts at a cartridge share that cartridge's limits, and what they use
+  also counts against the work order's budget. **[SETTLED, 2026-12-23]**
 - `context_limit` is never retried and never rerun. **[SETTLED, 2026-12-05]**
-  The cartridge was cut too large, so it returns to gzfactory for a recut.
+  The cartridge was cut too large, so it returns to gzfactory for a recut. A
+  recut is a fresh cartridge that cites the earlier one in `priors`.
+  **[SETTLED, 2026-12-23]**
 - `escalate` means the cartridge result is `blocked` and a human decides. Nothing
   invents consent.
 - `evidence.checks[].kind` is `code` or `llm_judge`. An LLM judge must be a
@@ -419,9 +423,14 @@ Settled by the Operator on 2026-12-23:
     result in GovZero, so no record here uses it.
 11. **Gate 5** is only the Operator's decision on finished work, at the work
     order. Approving a form is a **form attestation**, a separate named act.
+12. **Shared limits.** All attempts at a cartridge share that cartridge's
+    limits. What they use also counts against the work order's budget.
+13. **Recut.** A recut is a fresh cartridge that cites the earlier one.
 
 Still open:
 
 - **T8.** Pydantic in the hex core, across repos.
 - **T10.** Id minting for projects without gzkit.
 - `failure_kind` values (section 6).
+- **Retry field.** The form has no field that says whether, or how often, the
+  executor may retry. Open until the factory work resumes.
