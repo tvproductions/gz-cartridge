@@ -41,12 +41,12 @@ Sources: SDK documentation that tracks A2A v1.0 section 5.5, for example
 <https://docs.cloud.google.com/gemini/data-agents/reference/rest/Shared.Types/TaskState>.
 The A2A specification page itself was not read in full; check it before 1.0.
 
-### Mapping to gzyoke edition 3 outcomes
+### Mapping to gzyoke edition 3 statuses
 
 gzyoke edition 3 (approved 2026-11-27) ends a run with one of `done_proposed`,
 `stopped` (with a stop reason), `blocked`, `cancelled` or `failed`.
 
-| gzyoke outcome | MCP | A2A | Note |
+| gzyoke status | MCP | A2A | Note |
 | --- | --- | --- | --- |
 | `done_proposed` | `completed` | `completed` | Ours is weaker on purpose: the model only proposes done; acceptance happens outside the run |
 | `stopped` + reason | `failed` | `failed` | Neither protocol names a limit stop. Ours keeps it apart from errors |
@@ -57,8 +57,8 @@ gzyoke edition 3 (approved 2026-11-27) ends a run with one of `done_proposed`,
 
 Findings:
 
-1. Both protocols describe a *live* task that a client polls. Our outcome is
-   the *final* record of one bounded run. So the outcome needs only terminal
+1. Both protocols describe a *live* task that a client polls. Our cartridge
+   result is the *final* record of one bounded run. So it needs only terminal
    values. Live states (`submitted`, `working`) belong to whatever runs the
    step (Prefect, gzfactory), not to this record.
 2. Neither protocol separates "the agent says it is done" from "someone

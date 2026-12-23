@@ -17,8 +17,8 @@ inputs and outputs, tools, limits, gates, evidence and failure handling. The
 Operator attests each form revision at Gate 5, as design-time work. A
 **cartridge** is one filled form: it names the TASKs it carries out and the
 REQ or FIX each TASK serves, and it supplies the input, the model and the
-effects approved for this run. One cartridge goes in; one **outcome** (the
-receipt) comes out. A rerun is a fresh cartridge that cites its priors by
+effects approved for this run. One cartridge goes in; one **cartridge result**
+(the receipt) comes out. A rerun is a fresh cartridge that cites its priors by
 digest, like commit hashes. Runs stay AFK: code checks each cartridge
 against its attested form, and the Operator steps in only to accept the work
 order or to approve write and external effects.
@@ -36,14 +36,14 @@ In 0.1:
 | Form | `form` | The cartridge-writing skill and its tools | gzfactory (register), the validator |
 | Attestation | `attestation` | The Operator, at Gate 5, per form revision | gzfactory, the executor |
 | Cartridge | `cartridge` | gzfactory, once per run, from an attested form | gzyoke or another layer-1 executor |
-| Outcome (receipt) | `outcome` | The executor, once per cartridge | gzfactory (accept, rerun, escalate) |
+| Cartridge result (receipt) | `cartridge_result` | The executor, once per cartridge | gzfactory (accept, rerun, escalate) |
 
 Out of 0.1, with the reason:
 
 - **Mission** (T7). Its contents wait for gzcontractor's design.
 - **Acceptance record.** The model only proposes done; code or a human
   accepts. Acceptance belongs to gzfactory at the work order, so 0.1 only
-  makes sure the outcome never claims it.
+  makes sure the cartridge result never claims it.
 - **Memory.** gzyoke Stage 3 has no memory, and durable memory is admitted
   only after acceptance outside the agent. 0.1 keeps a declared read scope
   and an always-empty list of proposed memories.
@@ -160,7 +160,7 @@ Rules beyond the schema (checked by the validator's domain):
   `priors`. It never happens inside a run, and a form with `write` or
   `external` tools may not choose `rerun` for `stopped` or `failed`, so an
   uncertain effect is never repeated.
-- `escalate` means the outcome is `blocked` and a human decides. Nothing
+- `escalate` means the cartridge result is `blocked` and a human decides. Nothing
   invents consent.
 - `evidence.checks[].kind` is `code` or `llm_judge`. An LLM judge must be a
   different model from the one that ran.
@@ -243,9 +243,9 @@ Rules beyond the schema:
 - An executor refuses a cartridge that does not check out and reports
   `rejected` (section 6).
 
-## 6. The outcome record (the receipt)
+## 6. The cartridge result record (the receipt)
 
-One outcome per cartridge, written by the executor. It never says the work
+One cartridge result per cartridge, written by the executor. It never says the work
 is done; it says the model proposed done and the run's own checks passed.
 
 **[SETTLED, T1]** `status` is one of six terminal values:
@@ -266,7 +266,7 @@ is done; it says the model proposed done and the run's own checks passed.
   `output_invalid` or `check_failed`. The form's `failure_handling.failed`
   applies to all three. A run ends `done_proposed` only when its answer
   matches `outputs` and every `code` check passed; `llm_judge` checks run
-  after the outcome, as part of acceptance.
+  after the cartridge result, as part of acceptance.
 - `rejection_reason` (exactly when `rejected`): `form_digest_mismatch`,
   `form_not_attested`, `invalid_input`, `invalid_cartridge`,
   `effect_not_declared` or `approval_missing`. Never rerun automatically.
@@ -285,7 +285,7 @@ is done; it says the model proposed done and the run's own checks passed.
 | `proposed_memories` | Always empty in 0.1 |
 | `started_at`, `ended_at` | RFC 3339 times |
 
-A `rejected` outcome reports no execution it did not do: `started_at`,
+A `rejected` cartridge result reports no execution it did not do: `started_at`,
 `model` and `evidence` are `null`, `usage` counts are `0` with provenance
 `unavailable`, `checks` is empty, and `ended_at` is when it was refused.
 
@@ -294,7 +294,7 @@ Example (non-normative):
 ```json
 {
   "spec_version": "0.1.0",
-  "kind": "outcome",
+  "kind": "cartridge_result",
   "cartridge": "sha256:4b1a...07",
   "form": {"name": "diagnose-failing-test", "version": "0.1.0", "digest": "sha256:9f2c...e1"},
   "tasks": [{"task": "TASK-0.1.0-01-01-01", "serves": "FIX-12"}],
@@ -349,7 +349,7 @@ appear only in an optional binding package that gzfactory can install.
 | Part | Contents |
 | --- | --- |
 | Driving adapters | CLI: `gz-cartridge check FILE...` and `gz-cartridge digest FILE`. Exit 0 when valid, 1 with errors |
-| Input ports | `CheckDocument` (one document, a report); `CheckCartridge` (cartridge plus its form and attestation, and optionally its outcome, a report); `ComputeDigest` |
+| Input ports | `CheckDocument` (one document, a report); `CheckCartridge` (cartridge plus its form and attestation, and optionally its cartridge result, a report); `ComputeDigest` |
 | Handlers | Load documents and bundled schemas through output ports, then call the domain. The only callers of output ports |
 | Domain (pure) | Frozen records, the error model, the 0.1 schema-subset evaluator, the rules in sections 4 to 7, RFC 8785 canonical form and digest |
 | Output ports | `DocumentSource` (bytes by location), `SchemaCatalog` (the bundled 0.1 schemas) |
@@ -369,7 +369,7 @@ the checking.
 Each step is one small PR:
 
 0. ADRs for the lasting choices: the envelope and versioning (T2), the
-   outcome statuses (T1), the digest and attestation (T3), the form and
+   cartridge result statuses (T1), the digest and attestation (T3), the form and
    filled-cartridge model, and the validator's architecture (after T8).
    Each ADR edition needs the Operator's own approval; per the gz-starter ADR
    policy, approving a design does not approve an ADR. No step below starts
@@ -386,7 +386,7 @@ gzyoke's Stage 3 records then track these records, as edition 3 asks.
 
 Settled by the Operator on 2026-11-27:
 
-1. **T1.** Outcome statuses: gzyoke's five plus `rejected`.
+1. **T1.** Cartridge result statuses: gzyoke's five plus `rejected`.
 2. **T2.** Envelope: `spec_version` (semver) and `kind`; breaking minor
    bumps allowed before 1.0.
 3. **T3.** Digest: SHA-256 over RFC 8785 canonical JSON, `sha256:<hex>`.
@@ -403,9 +403,14 @@ Settled by the Operator on 2026-11-27:
 9. **Gate 5** attests form revisions, at design time; filled cartridges are
    checked by code.
 
+Settled by the Operator on 2026-12-23:
+
+10. **Name.** What comes back from running one cartridge is a **cartridge
+    result**, `kind` `cartridge_result`. "Outcome" alone means a promised
+    result in GovZero, so no record here uses it.
+
 Still open:
 
 - **T8.** Pydantic in the hex core, across repos.
 - **T10.** Id minting for projects without gzkit.
 - `failure_kind` values (section 6).
-- Whether `outcome` should be renamed `receipt`, the Operator's word.

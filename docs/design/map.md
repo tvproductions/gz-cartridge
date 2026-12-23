@@ -3,7 +3,7 @@
 Status: open fog, 2026-11-26; Q3, Q4 and Q6 settled by the owner 2026-11-27.
 T4 to T6 researched 2026-11-27 ([research-t4-t5-t6.md](research-t4-t5-t6.md)).
 The 0.1 records design spec is [records-0.1.md](records-0.1.md): form,
-attestation, cartridge (filled form) and outcome (receipt). It awaits the
+attestation, cartridge (filled form) and cartridge result (receipt). It awaits the
 owner's review.
 Each ticket is HITL (only the owner can settle it, in a live session) or AFK
 (an agent can research it and report back). An agent never answers a HITL
@@ -63,7 +63,7 @@ owner approves that design spec.
 
 | ID | Question | Mode | Blocks |
 | --- | --- | --- | --- |
-| T1 | Outcome states: adopt MCP task states as is, or extend with gzyoke's `blocked` and `limit_exceeded`? | HITL, settled 2026-11-27: gzyoke edition 3's five plus `rejected` (records-0.1.md section 5); ADR to follow | Outcome record |
+| T1 | Cartridge result statuses: adopt MCP task states as is, or extend with gzyoke's `blocked` and `limit_exceeded`? | HITL, settled 2026-11-27: gzyoke edition 3's five plus `rejected` (records-0.1.md section 5); ADR to follow | Cartridge result record |
 | T2 | Versioning: semver for the spec, and how each document declares its version | HITL, settled 2026-11-27: `spec_version` (semver) and `kind` in every document; breaking minor bumps allowed before 1.0 (records-0.1.md section 2); ADR to follow | Every document |
 | T3 | Attestation: what exact bytes a Gate 5 digest covers, and its format | HITL, settled. Digest settled 2026-11-27: `sha256:<hex>` over RFC 8785 canonical JSON of the whole cartridge (records-0.1.md section 6); minimal attestation record (digest, role, time, note; no signatures) settled the same day; ADR to follow | Gate 5 records |
 | T4 | Survey MCP task states and A2A task states in depth; propose a mapping | AFK, done 2026-11-27 | T1 |
