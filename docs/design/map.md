@@ -30,14 +30,14 @@ owner approves that design spec.
 - Layers: gzcontractor (3) sequences cartridges, gzfactory (2) runs them,
   gzyoke or Pydantic AI (1) executes one.
 - Granularity (was Q3): a cartridge is likely atomic, the baseline work unit,
-  and likely matches gzkit's Task. One cartridge is one workflow step; it does
+  and covers one or more tasks. One cartridge is one workflow step; it does
   not span steps or call other cartridges. (Owner, 2026-11-27.)
 - gzkit terms (Operator, 2026-11-27): a cartridge has a TASK or TASKs, and
   each TASK is connected to either a REQ or a FIX. gz-cartridge aligns with
   gzkit's terms. In gzkit, a REQ is a catalog requirement
-  (`REQ-<semver>-<obpi>-<criterion>`), a FIX is a repair requirement (its own
-  `FIX-<n>` series, living in a repair order), and a TASK is a subdivision of
-  labor under one requirement (`TASK-<semver>-<obpi>-<req>-<seq>`). This
+  (`REQ-nnnn-<slug>`), a FIX is a repair requirement (its own
+  `FIX-nnnn-<slug>` series, living in a repair order), and a TASK is a subdivision of
+  labor under one requirement (`TASK-nnnnnn-<slug>`). This
   revises the earlier "cartridge likely matches gzkit's Task": a cartridge
   carries TASKs rather than being one. See T9.
 - Filled form (Operator, 2026-11-27): a cartridge is reusable only as a

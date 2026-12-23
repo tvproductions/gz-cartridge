@@ -79,7 +79,7 @@ the 13 parts:
 | Purpose | `purpose` | One sentence: the job and what counts as done |
 | Rationale | `rationale` | Why this unit exists. Not sent to the model as policy |
 | Typed inputs and outputs | `inputs`, `outputs` | JSON Schema objects in the 0.1 subset (section 8) |
-| Instructions | `instructions` | Task text for this unit only; general norms come from skills |
+| Instructions | `instructions` | Instructions for this cartridge only; general norms come from skills |
 | Guidance references | `skills` | List of `{name, version}`; each cited skill must carry its evaluation case |
 | Tools and effects | `tools` | List of `{name, effect}`; `effect` is `read`, `propose`, `write` or `external` |
 | Capabilities required | `capabilities`, `models` | `capabilities`: for example `tool_calls`. `models` (optional): the models the form was shaped and tested for **[SETTLED]** |
@@ -207,8 +207,7 @@ replaces the earlier "run request" **[SETTLED]**; gzyoke maps it to its own
 | `filled_at` | RFC 3339 time |
 
 Id formats **[PROPOSAL]**, taken from gzkit: TASK is
-`TASK-<semver>-<obpi>-<req>-<seq>`, REQ is `REQ-<semver>-<obpi>-<criterion>`,
-FIX is `FIX-<n>`. How a gz-starter project without gzkit mints these ids is
+`TASK-nnnnnn-<slug>`, REQ is `REQ-nnnn-<slug>`, FIX is `FIX-nnnn-<slug>`. How a gz-starter project without gzkit mints these ids is
 open (T10).
 
 Example (non-normative):
@@ -219,7 +218,7 @@ Example (non-normative):
   "kind": "cartridge",
   "form": {"name": "diagnose-failing-test", "version": "0.1.0", "digest": "sha256:9f2c...e1"},
   "attestation_ref": "attestations/diagnose-failing-test-0.1.0.json",
-  "tasks": [{"task": "TASK-0.1.0-01-01-01", "serves": "FIX-12"}],
+  "tasks": [{"task": "TASK-000001-find-import-error", "serves": "FIX-0012-missing-module"}],
   "work_order_id": "wo-0007",
   "priors": [],
   "input": {"test_id": "tests/test_x.py::test_y", "log": "ImportError: no module named z"},
@@ -297,7 +296,7 @@ Example (non-normative):
   "kind": "cartridge_result",
   "cartridge": "sha256:4b1a...07",
   "form": {"name": "diagnose-failing-test", "version": "0.1.0", "digest": "sha256:9f2c...e1"},
-  "tasks": [{"task": "TASK-0.1.0-01-01-01", "serves": "FIX-12"}],
+  "tasks": [{"task": "TASK-000001-find-import-error", "serves": "FIX-0012-missing-module"}],
   "status": "stopped",
   "stop_reason": "tool_limit",
   "reason": "Fifth tool call refused: limit is 4.",
