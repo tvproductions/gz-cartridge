@@ -7,21 +7,21 @@ Operator approves this design (see `AGENTS.md` and the design map).
 This is step 2 of the AFK factory build plan: the shared records plus a
 reference validator. It turns the settled inputs in [map.md](map.md) into one
 concrete design. Choices the Operator settled are marked **[SETTLED]**; the
-rest are marked **[PROPOSAL]** and listed under "Questions for the Operator".
+rest are marked **[PROPOSAL]**. Section 11 lists what is still open.
 Research behind them is in [research-t4-t5-t6.md](research-t4-t5-t6.md).
 
 ## 1. The model in one paragraph
 
 A **form** is the reusable structure of a unit of work: its purpose, typed
 inputs and outputs, tools, limits, gates, evidence and failure handling. The
-Operator attests each form revision at Gate 5, as design-time work. A
+Operator attests each form revision, as design-time work. A
 **cartridge** is one filled form: it names the TASKs it carries out and the
 REQ or FIX each TASK serves, and it supplies the input, the model and the
 effects approved for this run. One cartridge goes in; one **cartridge result**
 (the receipt) comes out. A rerun is a fresh cartridge that cites its priors by
 digest, like commit hashes. Runs stay AFK: code checks each cartridge
 against its attested form, and the Operator steps in only to accept the work
-order or to approve write and external effects.
+order (Gate 5) or to approve write and external effects.
 
 (Operator, 2026-11-27: "one form in and a receipt out"; "I attest to
 revisions of the form ... that is design-time work"; a cartridge "has a TASK
@@ -34,7 +34,7 @@ In 0.1:
 | Record | `kind` | Written by | Read by |
 | --- | --- | --- | --- |
 | Form | `form` | The cartridge-writing skill and its tools | gzfactory (register), the validator |
-| Attestation | `attestation` | The Operator, at Gate 5, per form revision | gzfactory, the executor |
+| Attestation | `attestation` | The Operator, by a form attestation, per form revision | gzfactory, the executor |
 | Cartridge | `cartridge` | gzfactory, once per run, from an attested form | gzyoke or another layer-1 executor |
 | Cartridge result (receipt) | `cartridge_result` | The executor, once per cartridge | gzfactory (accept, rerun, escalate) |
 
@@ -66,6 +66,10 @@ Out of 0.1, with the reason:
    lowercase hex SHA-256 of the document in RFC 8785 canonical form. The
    digest covers the whole document, which never contains its own digest.
    Forms and cartridges are both identified this way.
+7. **Schema source.** **[SETTLED, 2026-12-05]** Pydantic models are written
+   first, and a build step generates the JSON Schema files in `schema/` from
+   them. No one edits those files by hand. Pydantic is a development
+   dependency only; readers use the committed JSON Schema.
 
 ## 4. The form record
 
@@ -88,7 +92,7 @@ the 13 parts:
 | Evidence | `evidence` | What the run must record, and the checks that test the output |
 | Knowledge and memory | `knowledge` | `read_scopes` (may be empty); 0.1 proposes no memories |
 | Fixtures | `fixtures` | At least one `{name, input, expect}`, so the form can run against a fake model |
-| Failure handling | `failure_handling` | For `stopped`, `blocked` and `failed`: `rerun`, `escalate` or `stop`, plus `max_reruns` |
+| Failure handling | `failure_handling` | For `stopped`, `blocked` and `failed`: `rerun`, `escalate` or `stop`, plus `max_reruns`. `context_limit` is always `recut` |
 
 Example (non-normative):
 
@@ -147,7 +151,7 @@ Example (non-normative):
       "expect": {"status": "done_proposed", "output_has": ["cause", "evidence"]}
     }
   ],
-  "failure_handling": {"stopped": "rerun", "blocked": "escalate", "failed": "stop", "max_reruns": 1}
+  "failure_handling": {"stopped": "rerun", "context_limit": "recut", "blocked": "escalate", "failed": "stop", "max_reruns": 1}
 }
 ```
 
@@ -160,6 +164,11 @@ Rules beyond the schema (checked by the validator's domain):
   `priors`. It never happens inside a run, and a form with `write` or
   `external` tools may not choose `rerun` for `stopped` or `failed`, so an
   uncertain effect is never repeated.
+- A retry is not a rerun. **[SETTLED, 2026-12-05]** The executor may retry
+  inside one run, within the cartridge's limits and its declared
+  `failure_handling`. A retry may tighten the cartridge but never loosen it.
+- `context_limit` is never retried and never rerun. **[SETTLED, 2026-12-05]**
+  The cartridge was cut too large, so it returns to gzfactory for a recut.
 - `escalate` means the cartridge result is `blocked` and a human decides. Nothing
   invents consent.
 - `evidence.checks[].kind` is `code` or `llm_judge`. An LLM judge must be a
@@ -193,7 +202,7 @@ replaces the earlier "run request" **[SETTLED]**; gzyoke maps it to its own
 | Field | Rule |
 | --- | --- |
 | `form` | `{name, version, digest}` of the form it fills |
-| `attestation_ref` | Pointer to the Gate 5 attestation of that form digest |
+| `attestation_ref` | Pointer to the form attestation of that form digest |
 | `tasks` | At least one `{task, serves}`: `task` is a gzkit TASK id, `serves` is the REQ or FIX it is connected to **[SETTLED]** |
 | `work_order_id` | gzfactory's work order this cartridge belongs to |
 | `priors` | Digests of earlier cartridges this one reruns or follows; empty for a first run |
@@ -310,7 +319,7 @@ Example (non-normative):
 }
 ```
 
-## 7. The attestation record (Gate 5)
+## 7. The form attestation record
 
 **[SETTLED, T3]** The Operator attests each form revision once, at design
 time, before any cartridge filled from it can run. Filled cartridges are not
@@ -319,7 +328,6 @@ attested; code checks each one against its attested form.
 | Field | Rule |
 | --- | --- |
 | `form` | `{name, version, digest}` of the attested form revision |
-| `gate` | Always `"5"` in 0.1 |
 | `attested_by` | A role, for example `"operator"`, never a personal name |
 | `attested_at` | RFC 3339 time |
 | `note` | Optional short text |
@@ -343,7 +351,8 @@ core for now, following the Operator's most recent direction, but the
 cross-repo ruling is open (T8): gzkit's
 `docs/governance/hexagonal-architecture.md` puts frozen Pydantic models in
 its kernel, which its domain imports. Until T8 is settled, Pydantic may
-appear only in an optional binding package that gzfactory can install.
+appear only in the development dependency that generates the schemas
+(section 3) and in an optional binding package that gzfactory can install.
 
 | Part | Contents |
 | --- | --- |
@@ -373,7 +382,8 @@ Each step is one small PR:
    Each ADR edition needs the Operator's own approval; per the gz-starter ADR
    policy, approving a design does not approve an ADR. No step below starts
    before the ADRs it depends on are approved.
-1. `spec/` prose for the four records, `schema/*.json` and the examples.
+1. `spec/` prose for the four records, the Pydantic models, the
+   `schema/*.json` files generated from them, and the examples.
 2. The validator skeleton: six parts, configurator, import-rule test, CI.
 3. Document checks and teaching errors, with tests over valid and invalid
    examples.
@@ -399,14 +409,16 @@ Settled by the Operator on 2026-11-27:
 8. **Filled form.** A form is reusable only as a structure; each cartridge
    is a filled form. One form in, one receipt out. A rerun is a fresh
    cartridge citing its priors by digest.
-9. **Gate 5** attests form revisions, at design time; filled cartridges are
-   checked by code.
+9. **Form attestation.** The Operator attests form revisions, at design
+   time; filled cartridges are checked by code.
 
 Settled by the Operator on 2026-12-23:
 
 10. **Name.** What comes back from running one cartridge is a **cartridge
     result**, `kind` `cartridge_result`. "Outcome" alone means a promised
     result in GovZero, so no record here uses it.
+11. **Gate 5** is only the Operator's decision on finished work, at the work
+    order. Approving a form is a **form attestation**, a separate named act.
 
 Still open:
 
