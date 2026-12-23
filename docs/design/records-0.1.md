@@ -279,14 +279,14 @@ is done; it says the model proposed done and the run's own checks passed.
 | `output` | Present exactly when `done_proposed`; valid against the form's `outputs` |
 | `model` | `{name, version}` as the model reported it, or `version: null` |
 | `usage` | `model_requests`, `tool_calls`, `elapsed_seconds`, optional `tokens`, and `provenance`: `reported`, `estimated` or `unavailable` |
-| `checks` | One `{name, passed, detail}` per check that ran |
+| `attempts` | One `{number, reason, checks}` per attempt, in order, starting at 1. `reason` says why the attempt ended. `checks` holds one `{name, passed, detail}` per check that ran |
 | `evidence` | `{journal_ref, last_event_seq}` |
 | `proposed_memories` | Always empty in 0.1 |
 | `started_at`, `ended_at` | RFC 3339 times |
 
 A `rejected` cartridge result reports no execution it did not do: `started_at`,
 `model` and `evidence` are `null`, `usage` counts are `0` with provenance
-`unavailable`, `checks` is empty, and `ended_at` is when it was refused.
+`unavailable`, `attempts` is empty, and `ended_at` is when it was refused.
 
 Example (non-normative):
 
@@ -302,7 +302,7 @@ Example (non-normative):
   "reason": "Fifth tool call refused: limit is 4.",
   "model": {"name": "qwen3-coder-30b", "version": null},
   "usage": {"model_requests": 3, "tool_calls": 4, "elapsed_seconds": 11.2, "provenance": "reported"},
-  "checks": [],
+  "attempts": [{"number": 1, "reason": "Fifth tool call refused: limit is 4.", "checks": []}],
   "evidence": {"journal_ref": "journal/wo-0007-1.jsonl", "last_event_seq": 17},
   "proposed_memories": [],
   "started_at": "2026-11-27T13:00:00Z",
