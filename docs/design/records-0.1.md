@@ -1,8 +1,10 @@
 # Design spec: gz-cartridge 0.1 records
 
-Status: **draft for the Operator's review, 2026-11-27. Not approved.**
-Nothing in `spec/` or `schema/`, and no validator code, is written until the
-Operator approves this design (see `AGENTS.md` and the design map).
+Status: **merged on the Operator's direction, 2026-12-28.** What is marked
+**[SETTLED]** is decided. The four points under "Still open" in section 11 are
+not, and merging did not decide them. Nothing in `spec/` or `schema/`, and no
+validator code, is written before the Operator approves the ADR it depends on
+(section 10).
 
 This is step 2 of the AFK factory build plan: the shared records plus a
 reference validator. It turns the settled inputs in [map.md](map.md) into one

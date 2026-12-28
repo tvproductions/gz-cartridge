@@ -3,8 +3,8 @@
 Status: open fog, 2026-11-26; Q3, Q4 and Q6 settled by the owner 2026-11-27.
 T4 to T6 researched 2026-11-27 ([research-t4-t5-t6.md](research-t4-t5-t6.md)).
 The 0.1 records design spec is [records-0.1.md](records-0.1.md): form,
-attestation, cartridge (filled form) and cartridge result (receipt). It awaits the
-owner's review.
+attestation, cartridge (filled form) and cartridge result (receipt). Merged on the
+owner's direction 2026-12-28, with four points still open (its section 11).
 Each ticket is HITL (only the owner can settle it, in a live session) or AFK
 (an agent can research it and report back). An agent never answers a HITL
 ticket on the owner's behalf.
